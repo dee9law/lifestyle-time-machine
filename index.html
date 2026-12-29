@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lifestyle Time Machine</title>
+  <style>
+    :root {
+      --bg: #0f1216;
+      --card: #171c22;
+      --border: #262e38;
+      --text: #e9edf2;
+      --muted: #93a1b1;
+      --accent: #3ddc97;
+      --amber: #f5b700;
+      --blue: #4ea8de;
+      --danger: #ff6b6b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; line-height: 1.45; }
+    .container { max-width: 960px; margin: 0 auto; }
+    h1 { font-size: 1.45rem; margin: 0 0 4px; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .card h2 { font-size: 0.95rem; margin: 0 0 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 0.9rem; }
+    .row:last-child { margin-bottom: 0; }
+    button, select, input[type="date"] {
+      background: #222933; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font-size: 0.88rem; cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #0a1410; border: none; font-weight: 600; }
+    button:hover { filter: brightness(1.08); }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; background: #202731;
+      border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; font-size: 0.82rem; cursor: pointer;
+    }
+    .pill input { accent-color: var(--accent); cursor: pointer; }
+    .day-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .day-tab { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; font-size: 0.85rem; }
+    .day-tab.active { background: var(--accent); color: #0a1410; border-color: var(--accent); font-weight: 600; }
+    .timeline { display: flex; flex-direction: column; gap: 8px; }
+    .event {
+      display: grid; grid-template-columns: 112px 1fr; gap: 12px; padding: 11px 12px;
+      border-radius: 10px; background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--border);
+    }
+    .event.prayer { border-left-color: var(--accent); }
+    .event.gym { border-left-color: var(--amber); }
+    .event.business { border-left-color: var(--blue); }
+    .event.meal { border-left-color: #ff9f43; }
+    .event.metime { border-left-color: #a29bfe; }
+    .event.family { border-left-color: #fd79a8; }
+    .event.sleep { border-left-color: #636e72; }
+    .time { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.9rem; color: var(--text); }
+    .dur { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 400; }
+    .title { font-weight: 600; font-size: 0.94rem; }
+    .desc { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .badge { font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; background: #26303d; color: var(--text); margin-left: 6px; font-weight: 500; }
+    .status { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Lifestyle Time Machine</h1>
+    <div class="sub">Circadian · Prayers (Umm al-Qura) · Seasonal Gym · Business · Solo Meal · Family — 24-Hour Clock</div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Location & Date</h2>
+        <div class="row">
+          <span>Start Date</span>
+          <input type="date" id="startDate" />
+        </div>
+        <div class="row">
+          <span>Season Mode</span>
+          <select id="seasonMode">
+            <option value="auto">Auto (by month)</option>
+            <option value="winter">Winter (Midday Gym)</option>
+            <option value="summer">Summer (Post-Fajr Gym)</option>
+          </select>
+        </div>
+        <div class="row">
+          <span>Meal Style</span>
+          <select id="mealMode">
+            <option value="3touch">3-Touch Protein (Anti-Snack)</option>
+            <option value="omad">OMAD (Asr → Maghrib Only)</option>
+          </select>
+        </div>
+        <div class="actions">
+          <button id="gpsBtn">Use My GPS</button>
+          <button id="bishaBtn">Reset Bisha</button>
+        </div>
+        <div class="status" id="locStatus">Location: Bisha, SA (20.0005, 42.6052)</div>
+      </div>
+
+      <div class="card">
+        <h2>Active Modules</h2>
+        <div class="pills">
+          <label class="pill"><input type="checkbox" id="tPrayers" checked /> Prayers + Buffer</label>
+          <label class="pill"><input type="checkbox" id="tMosqueStay" checked /> Maghrib–Isha Quran</label>
+          <label class="pill"><input type="checkbox" id="tGym" checked /> Gym / Walk</label>
+          <label class="pill"><input type="checkbox" id="tBusiness" checked /> Business Block</label>
+          <label class="pill"><input type="checkbox" id="tMeals" checked /> Meals</label>
+          <label class="pill"><input type="checkbox" id="tMeTime" checked /> Me Time (Xbox/PC/Nuvio)</label>
+          <label class="pill"><input type="checkbox" id="tFamily" checked /> Family Time</label>
+          <label class="pill"><input type="checkbox" id="tSleep" checked /> 22:00 Sleep Guard</label>
+        </div>
+        <div class="actions">
+          <button class="primary" id="exportIcsBtn">Export 7-Day .ICS</button>
+          <button id="refreshBtn">Refresh Times</button>
+        </div>
+        <div class="status" id="apiStatus">Ready to load live Umm al-Qura prayer times…</div>
+      </div>
+    </div>
+
+    <div class="day-tabs" id="dayTabs"></div>
+    <div class="timeline" id="timeline"></div>
+  </div>
+
+  <script>
+    const state = {
+      lat: 20.0005,
+      lng: 42.6052,
+      city: "Bisha, SA",
+      selectedDayIndex: 0,
+      days: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const pad = (n) => String(n).padStart(2, "0");
+
+    function toMin(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function fmtMin(m) {
+      const wrapped = ((m % 1440) + 1440) % 1440;
+      return `${pad(Math.floor(wrapped / 60))}:${pad(wrapped % 60)}`;
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function resolveSeason(dateObj) {
+      const mode = $("seasonMode").value;
+      if (mode !== "auto") return mode;
+      const m = dateObj.getMonth() + 1;
+      return (m >= 4 && m <= 10) ? "summer" : "winter";
+    }
+
+    function isWeekend(dateObj) {
+      const day = dateObj.getDay(); // 5 = Fri, 6 = Sat
+      return day === 5 || day === 6;
+    }
+
+    function isFriday(dateObj) {
+      return dateObj.getDay() === 5;
+    }
+
+    async function fetchPrayerTimes(dateObj) {
+      const dd = pad(dateObj.getDate());
+      const mm = pad(dateObj.getMonth() + 1);
+      const yyyy = dateObj.getFullYear();
+      const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${state.lat}&longitude=${state.lng}&method=4`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Prayer API failed");
+      const json = await res.json();
+      const t = json.data.timings;
+      const clean = (s) => s.split(" ")[0];
+      return {
+        Fajr: clean(t.Fajr),
+        Sunrise: clean(t.Sunrise),
+        Dhuhr: clean(t.Dhuhr),
+        Asr: clean(t.Asr),
+        Maghrib: clean(t.Maghrib),
+        Isha: clean(t.Isha),
+        hijri: `${json.data.date.hijri.day} ${json.data.date.hijri.month.en} ${json.data.date.hijri.year}`
+      };
+    }
+
+    function buildDaySchedule(dateObj, timings) {
+      const events = [];
+      const season = resolveSeason(dateObj);
+      const weekend = isWeekend(dateObj);
+      const fri = isFriday(dateObj);
+      const mealMode = $("mealMode").value;
+      const show = (id) => $(id).checked;
+
+      const fajr = toMin(timings.Fajr);
+      const dhuhr = toMin(timings.Dhuhr);
+      const asr = toMin(timings.Asr);
+      const maghrib = toMin(timings.Maghrib);
+      const isha = toMin(timings.Isha);
+      const buffer = 35; // 15 min wudu + 20 min transit
+
+      // 1. Prayers
+      if (show("tPrayers")) {
+        events.push({ start: fajr - buffer, end: fajr + 15, cat: "prayer", title: "Fajr (Wudu + Mosque)", desc: `Wudu 10–15 min + 20 min buffer before ${timings.Fajr} Adhan.` });
+        events.push({ start: dhuhr - buffer, end: dhuhr + 15, cat: "prayer", title: fri ? "Jumu'ah (Wudu + Mosque)" : "Dhuhr (Wudu + Mosque)", desc: `Wudu + transit buffer before ${timings.Dhuhr} Adhan.` });
+        events.push({ start: asr - buffer, end: asr + 15, cat: "prayer", title: "Asr (Wudu + Mosque)", desc: `Wudu + transit buffer before ${timings.Asr} Adhan.` });
+        if (show("tMosqueStay")) {
+          events.push({ start: maghrib - buffer, end: isha + 15, cat: "prayer", title: "Maghrib → Quran → Isha (Mosque)", desc: `Leave once for Maghrib (${timings.Maghrib}), stay reading Quran until Isha (${timings.Isha}). Eliminates extra drive & evening craving window.` });
+        } else {
+          events.push({ start: maghrib - buffer, end: maghrib + 15, cat: "prayer", title: "Maghrib (Wudu + Mosque)", desc: `Wudu + transit buffer before ${timings.Maghrib} Adhan.` });
+          events.push({ start: isha - buffer, end: isha + 15, cat: "prayer", title: "Isha (Wudu + Mosque)", desc: `Wudu + transit buffer before ${timings.Isha} Adhan.` });
+        }
+      }
+
+      // 2. Gym / Walk
+      if (show("tGym")) {
+        const gymDay = [0, 2, 4].includes(dateObj.getDay()); // Sun, Tue, Thu grind days
+        const gymStart = season === "summer" ? fajr + 35 : 10 * 60 + 45;
+        if (!weekend && gymDay) {
+          events.push({
+            start: gymStart, end: gymStart + 60, cat: "gym",
+            title: `Gym — Low-Back-Safe Strength`,
+            badge: season === "summer" ? "Summer Post-Fajr" : "Winter Midday",
+            desc: "Controlled machines/cables, neutral spine, rows, core stability. Hydrate well before starting."
+          });
+        } else {
+          events.push({
+            start: fajr + 45, end: fajr + 65, cat: "gym",
+            title: weekend ? "Light Recovery Walk (Optional)" : "25m Garden Walk (20–40 Passes)",
+            desc: "Alternate turn direction every pass (rounding steps). Keeps daily momentum without burnout."
+          });
+        }
+      }
+
+      // 3. Morning Protein Anchor
+      if (show("tMeals") && mealMode === "3touch") {
+        const m1Start = season === "summer" ? fajr + 100 : fajr + 50;
+        events.push({
+          start: m1Start, end: m1Start + 30, cat: "meal",
+          title: "Anchor 1: Light Protein Fuel",
+          desc: "Eggs, nuts, oats, or non-dairy protein shake. Supports nicotine withdrawal stability & recovery."
+        });
+      }
+
+      // 4. Business Block (Weekdays)
+      if (show("tBusiness") && !weekend) {
+        const bStart = 7 * 60 + 30;
+        const bEnd = season === "summer" ? dhuhr - 40 : 10 * 60 + 35;
+        events.push({
+          start: bStart, end: Math.max(bStart + 60, bEnd), cat: "business",
+          title: "Business & Focus Block",
+          desc: "Family businesses (Mada Optics, Inbar) or new ventures. Set 1–2 concrete tasks the night before."
+        });
+      }
+
+      // 5. Dhuhr - Asr (Me Time on Weekdays, Friday Family Lunch)
+      if (fri && show("tFamily")) {
+        events.push({
+          start: dhuhr + 25, end: asr - 40, cat: "family",
+          title: "Friday Family Lunch (Father & Family)",
+          desc: "Non-negotiable weekly anchor. Enjoy relaxed family presence before Asr."
+        });
+      } else if (show("tMeTime")) {
+        events.push({
+          start: dhuhr + 25, end: asr - 40, cat: "metime",
+          title: weekend ? "Weekend Free / Me Time" : "Me Time (Xbox / PC / Nuvio)",
+          desc: "Guilt-free personal recharge during the quiet afternoon stretch."
+        });
+      }
+
+      // 6. Asr -> Maghrib Solo Main Meal + Watching
+      if (show("tMeals")) {
+        events.push({
+          start: asr + 25, end: maghrib - 40, cat: "meal",
+          title: "Anchor 2: Solo Main Meal + Watching",
+          desc: "Protein-first plate while watching on Nuvio. Enjoy fully—zero rushing."
+        });
+      }
+
+      // 7. Post-Isha Family / Optional Anchor 3
+      if (show("tFamily")) {
+        events.push({
+          start: isha + 25, end: 21 * 60 + 30, cat: "family",
+          title: weekend ? "Extended Family Time (Cheat/Flex)" : "Evening Family Presence",
+          desc: weekend
+            ? "Relaxed Saudi weekend night with family. Keep nicotine at zero."
+            : "High-energy 60–90 min presence post-Isha. Optional light protein bite before 20:30 if truly hungry."
+        });
+      }
+
+      // 8. Sleep Guard
+      if (show("tSleep")) {
+        events.push({
+          start: 21 * 60 + 30, end: 22 * 60, cat: "sleep",
+          title: weekend ? "Flexible Wind-Down" : "Wind-Down → Lights Out 22:00",
+          desc: weekend
+            ? "Enjoy weekend flexibility while guarding Fajr wake-up."
+            : "Screens off, no junk snacks, no vape. Lights out at 22:00 (~7h sleep before Fajr prep)."
+        });
+      }
+
+      events.sort((a, b) => a.start - b.start);
+      return events;
+    }
+
+    async function loadWeek() {
+      $("apiStatus").textContent = "Fetching live Umm al-Qura prayer times…";
+      const base = new Date($("startDate").value + "T12:00:00");
+      state.days = [];
+
+      try {
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(base);
+          d.setDate(base.getDate() + i);
+          const timings = await fetchPrayerTimes(d);
+          state.days.push({ date: d, timings });
+        }
+        $("apiStatus").textContent = `Loaded 7 days (${state.city} · Umm al-Qura).`;
+        renderTabs();
+        renderDay(state.selectedDayIndex);
+      } catch (err) {
+        $("apiStatus").textContent = "Could not reach Aladhan API. Check internet connection.";
+      }
+    }
+
+    function renderTabs() {
+      const wrap = $("dayTabs");
+      wrap.innerHTML = "";
+      state.days.forEach((d, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "day-tab" + (idx === state.selectedDayIndex ? " active" : "");
+        const dayName = d.date.toLocaleDateString("en-US", { weekday: "short" });
+        const dm = `${d.date.getDate()}/${d.date.getMonth() + 1}`;
+        btn.textContent = `${dayName} ${dm}` + (isWeekend(d.date) ? " ★" : "");
+        btn.onclick = () => { state.selectedDayIndex = idx; renderTabs(); renderDay(idx); };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderDay(idx) {
+      const container = $("timeline");
+      container.innerHTML = "";
+      const day = state.days[idx];
+      if (!day) return;
+      const events = buildDaySchedule(day.date, day.timings);
+
+      events.forEach(ev => {
+        const div = document.createElement("div");
+        div.className = `event ${ev.cat}`;
+        const dur = Math.max(15, ev.end - ev.start);
+        div.innerHTML = `
+          <div>
+            <span class="time">${fmtMin(ev.start)} – ${fmtMin(ev.end)}</span>
+            <span class="dur">${dur} min</span>
+          </div>
+          <div>
+            <div class="title">${ev.title}${ev.badge ? `<span class="badge">${ev.badge}</span>` : ""}</div>
+            <div class="desc">${ev.desc}</div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function exportICS() {
+      if (!state.days.length) return;
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Lifestyle Time Machine//EN",
+        "CALSCALE:GREGORIAN"
+      ];
+
+      const fmtICS = (dateObj, minutes) => {
+        const d = new Date(dateObj);
+        d.setHours(0, 0, 0, 0);
+        d.setMinutes(minutes);
+        return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+      };
+
+      state.days.forEach((day, dIdx) => {
+        const events = buildDaySchedule(day.date, day.timings);
+        events.forEach((ev, eIdx) => {
+          lines.push("BEGIN:VEVENT");
+          lines.push(`UID:ltm-${dIdx}-${eIdx}-${Date.now()}@github`);
+          lines.push(`DTSTART:${fmtICS(day.date, ev.start)}`);
+          lines.push(`DTEND:${fmtICS(day.date, ev.end)}`);
+          lines.push(`SUMMARY:${ev.title}`);
+          lines.push(`DESCRIPTION:${ev.desc.replace(/\n/g, " ")}`);
+          lines.push("BEGIN:VALARM", "TRIGGER:-PT20M", "ACTION:DISPLAY", "DESCRIPTION:20 min reminder", "END:VALARM");
+          lines.push("BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:Starting now", "END:VALARM");
+          lines.push("END:VEVENT");
+        });
+      });
+
+      lines.push("END:VCALENDAR");
+      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "lifestyle_week.ics";
+      a.click();
+    }
+
+    // Bindings
+    $("startDate").value = getTodayISO();
+    ["seasonMode", "mealMode", "tPrayers", "tMosqueStay", "tGym", "tBusiness", "tMeals", "tMeTime", "tFamily", "tSleep"]
+      .forEach(id => $(id).addEventListener("change", () => renderDay(state.selectedDayIndex)));
+    $("startDate").addEventListener("change", loadWeek);
+    $("refreshBtn").addEventListener("click", loadWeek);
+    $("exportIcsBtn").addEventListener("click", exportICS);
+
+    $("bishaBtn").addEventListener("click", () => {
+      state.lat = 20.0005; state.lng = 42.6052; state.city = "Bisha, SA";
+      $("locStatus").textContent = "Location: Bisha, SA (20.0005, 42.6052)";
+      loadWeek();
+    });
+
+    $("gpsBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(pos => {
+        state.lat = +pos.coords.latitude.toFixed(4);
+        state.lng = +pos.coords.longitude.toFixed(4);
+        state.city = `GPS (${state.lat}, ${state.lng})`;
+        $("locStatus").textContent = `Location: ${state.city}`;
+        loadWeek();
+      });
+    });
+
+    loadWeek();
+  </script>
+</body>
+</html>
