@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Lifestyle Time Machine</title>
+  <style>
+    :root {
+      --bg: #0c1015;
+      --bg-grad: radial-gradient(circle at top right, #182636 0%, #0c1015 58%);
+      --surface: #141a21;
+      --surface-2: #1c242e;
+      --border: #26313f;
+      --text: #eef2f6;
+      --muted: #8fa0b2;
+      --accent: #3ddc97;
+      --accent-soft: rgba(61, 220, 151, 0.14);
+      --amber: #f5b700;
+      --blue: #4ea8de;
+      --orange: #ff9f43;
+      --fast: #c084fc;
+      --fast-soft: rgba(192, 132, 252, 0.16);
+      --pink: #fd79a8;
+      --purple: #a29bfe;
+      --sleep: #636e72;
+      --hud-bg: linear-gradient(180deg, rgba(22,34,46,0.92) 0%, rgba(16,22,29,0.96) 100%);
+    }
+
+    /* Dynamic Solar Time-of-Day Themes */
+    body[data-sky="dawn"] {
+      --bg: #120f1e;
+      --bg-grad: radial-gradient(circle at top center, #3b224a 0%, #1d1530 42%, #0f0d1a 100%);
+      --surface: rgba(28, 22, 42, 0.88);
+      --surface-2: rgba(40, 31, 58, 0.92);
+      --border: rgba(192, 132, 252, 0.25);
+      --text: #f5effb;
+      --muted: #b7a4cb;
+      --accent: #f9a8d4;
+      --accent-soft: rgba(249, 168, 212, 0.16);
+      --hud-bg: linear-gradient(180deg, rgba(58,34,74,0.82) 0%, rgba(26,18,40,0.92) 100%);
+    }
+    body[data-sky="morning"] {
+      --bg: #f1f5f9;
+      --bg-grad: radial-gradient(circle at top right, #fef3c7 0%, #e0f2fe 45%, #f1f5f9 100%);
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-2: rgba(241, 245, 249, 0.95);
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0d9488;
+      --accent-soft: rgba(13, 148, 136, 0.12);
+      --hud-bg: linear-gradient(180deg, rgba(255,251,235,0.92) 0%, rgba(240,249,255,0.95) 100%);
+    }
+    body[data-sky="midday"] {
+      --bg: #f8fafc;
+      --bg-grad: radial-gradient(circle at top center, #bae6fd 0%, #e0f2fe 38%, #f8fafc 100%);
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-2: rgba(241, 245, 249, 0.98);
+      --border: rgba(14, 116, 144, 0.14);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --hud-bg: linear-gradient(180deg, rgba(224,242,254,0.94) 0%, rgba(255,255,255,0.96) 100%);
+    }
+    body[data-sky="golden"] {
+      --bg: #1e1612;
+      --bg-grad: radial-gradient(circle at top right, #7c2d12 0%, #431407 40%, #17100c 100%);
+      --surface: rgba(38, 24, 18, 0.9);
+      --surface-2: rgba(54, 34, 24, 0.92);
+      --border: rgba(251, 146, 60, 0.25);
+      --text: #fff7ed;
+      --muted: #fdba74;
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.16);
+      --hud-bg: linear-gradient(180deg, rgba(124,45,18,0.65) 0%, rgba(30,20,14,0.92) 100%);
+    }
+    body[data-sky="night"] {
+      --bg: #080b12;
+      --bg-grad: radial-gradient(circle at top center, #141c33 0%, #0b0f1c 50%, #06080f 100%);
+      --surface: rgba(15, 21, 34, 0.9);
+      --surface-2: rgba(22, 30, 48, 0.95);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #eef2f6;
+      --muted: #8fa0b2;
+      --accent: #3ddc97;
+      --accent-soft: rgba(61, 220, 151, 0.14);
+      --hud-bg: linear-gradient(180deg, rgba(20,28,51,0.88) 0%, rgba(11,15,26,0.95) 100%);
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg-grad);
+      color: var(--text);
+      padding: 16px 16px 96px;
+      line-height: 1.45;
+      min-height: 100vh;
+      transition: background 0.6s ease, color 0.3s ease;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    h1 { font-size: 1.45rem; margin: 0; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+
+    /* Top App Tabs */
+    .top-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+      margin-bottom: 14px;
+      position: sticky;
+      top: 8px;
+      z-index: 30;
+      backdrop-filter: blur(12px);
+    }
+    .top-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 6px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .top-tab.active {
+      background: var(--accent);
+      color: #081510;
+      font-weight: 700;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Rotating Horizon + Combined NOW / NEXT HUD */
+    .horizon-card {
+      background: var(--hud-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 14px 12px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+    }
+    .now-next-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 520px) {
+      .now-next-grid { grid-template-columns: 1fr; }
+    }
+    .nn-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nn-box.is-now { border-left: 4px solid var(--accent); }
+    .nn-box.is-next { border-left: 4px solid var(--blue); }
+    .nn-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .nn-box.is-now .nn-label { color: var(--accent); }
+    .nn-box.is-next .nn-label { color: var(--blue); }
+    .nn-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nn-timer {
+      font-size: 1.08rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+    .horizon-svg-wrap {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .horizon-svg-wrap svg { width: 100%; height: auto; display: block; }
+
+    /* Interactive 24-Hour Sectograph Card */
+    .secto-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+    .secto-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .secto-wrap {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    .secto-wrap svg { width: 100%; height: auto; display: block; }
+    .secto-slice {
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.18s ease;
+    }
+    .secto-slice:hover { opacity: 1 !important; }
+    .secto-slice-label {
+      pointer-events: none;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Interactive Event Inspector Card (under Sectograph) */
+    .inspector-card {
+      margin-top: 12px;
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      transition: all 0.2s ease;
+    }
+    .inspector-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .inspector-title { font-weight: 700; font-size: 0.98rem; }
+    .inspector-time { font-size: 0.84rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .inspector-notes { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+
+    /* Chunk Cards */
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 14px 0 8px;
+      font-weight: 700;
+    }
+    .chunk-list { display: flex; flex-direction: column; gap: 8px; }
+    .chunk {
+      display: grid;
+      grid-template-columns: 108px 1fr;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+    }
+    .chunk.now {
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-soft);
+    }
+    .chunk.prayer { border-left-color: #10b981; }
+    .chunk.gym { border-left-color: #f59e0b; }
+    .chunk.business { border-left-color: #3b82f6; }
+    .chunk.meal { border-left-color: #f97316; }
+    .chunk.fast { border-left-color: #a855f7; }
+    .chunk.metime { border-left-color: #8b5cf6; }
+    .chunk.family { border-left-color: #ec4899; }
+    .chunk.sleep { border-left-color: #64748b; }
+    .time { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 0.9rem; }
+    .dur { display: block; font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .title { font-weight: 600; font-size: 0.94rem; }
+    .desc { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-left: 6px;
+      font-weight: 700;
+    }
+
+    /* Astro Grid */
+    .astro-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .astro-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .astro-card .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .astro-card .val { font-size: 0.96rem; font-weight: 700; margin: 3px 0; }
+    .astro-card .subval { font-size: 0.73rem; color: var(--muted); }
+
+    /* Day Tabs */
+    .day-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+    .day-tab {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    .day-tab.active { background: var(--accent); color: #081510; border-color: var(--accent); font-weight: 700; }
+
+    /* Config & Export */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2 {
+      font-size: 0.84rem;
+      margin: 0 0 10px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+      font-size: 0.88rem;
+    }
+    .row:last-child { margin-bottom: 0; }
+    button, select, input[type="date"] {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #091510; border: none; font-weight: 700; }
+    button:hover { filter: brightness(1.06); }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .pill input { accent-color: var(--accent); cursor: pointer; margin: 0; }
+    .pill.locked { border-color: #a855f7; background: rgba(168,85,247,0.14); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .status { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body data-sky="night">
+  <div class="container">
+    <header>
+      <h1>Lifestyle Time Machine</h1>
+      <div class="sub" id="headerMeta">Bisha · 24h</div>
+    </header>
+
+    <nav class="top-tabs" role="tablist">
+      <button class="top-tab active" data-tab="dashboard">Dashboard</button>
+      <button class="top-tab" data-tab="schedule">7-Day Plan</button>
+      <button class="top-tab" data-tab="config">Config</button>
+      <button class="top-tab" data-tab="export">Export</button>
+    </nav>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <!-- 1. Combined NOW / NEXT HUD + Rotating Fixed-Celestial Horizon -->
+      <div class="horizon-card">
+        <div class="now-next-grid">
+          <div class="nn-box is-now">
+            <span class="nn-label">Now · Time Left</span>
+            <span class="nn-title" id="nnNowTitle">—</span>
+            <span class="nn-timer" id="nnNowTimer">--:--:--</span>
+          </div>
+          <div class="nn-box is-next">
+            <span class="nn-label">Next · Starts In</span>
+            <span class="nn-title" id="nnNextTitle">—</span>
+            <span class="nn-timer" id="nnNextTimer">--:--:--</span>
+          </div>
+        </div>
+        <div class="horizon-svg-wrap" id="horizonWrap"></div>
+      </div>
+
+      <!-- 2. Interactive 24-Hour Sectograph Clock (No Color Legend Subscript) -->
+      <div class="secto-card">
+        <div class="secto-header">
+          <span>Interactive 24h Clock · Tap Any Wedge</span>
+          <span id="sectoSubtitle">Today</span>
+        </div>
+        <div class="secto-wrap" id="sectoWrap"></div>
+        <div class="inspector-card" id="inspectorCard">
+          <div class="inspector-top">
+            <span class="inspector-title" id="inspTitle">Tap any slice to inspect</span>
+            <span class="inspector-time" id="inspTime">--:-- – --:--</span>
+          </div>
+          <div class="inspector-notes" id="inspNotes">Select a block on the clock above to lift it and see start/end times and notes.</div>
+        </div>
+      </div>
+
+      <div class="section-title">True Astronomical Starts, Ends & Night Markers</div>
+      <div class="astro-grid" id="astroGridDash"></div>
+    </section>
+
+    <!-- TAB 2: 7-DAY SCHEDULE -->
+    <section class="view" id="view-schedule">
+      <div class="day-tabs" id="dayTabs"></div>
+      <div class="astro-grid" id="astroGridSched"></div>
+      <div class="chunk-list" id="timeline"></div>
+    </section>
+
+    <!-- TAB 3: CONFIGURATION -->
+    <section class="view" id="view-config">
+      <div class="grid">
+        <div class="card">
+          <h2>Location, Sky Theme & Modes</h2>
+          <div class="row"><span>Start Date</span><input type="date" id="startDate" /></div>
+          <div class="row">
+            <span>Sky Theme</span>
+            <select id="skyThemeMode">
+              <option value="auto">Auto (Follow Sun Timeline)</option>
+              <option value="dawn">Dawn (Violet)</option>
+              <option value="morning">Morning (Warm Light)</option>
+              <option value="midday">Midday (Bright Sky)</option>
+              <option value="golden">Golden Hour / Sunset</option>
+              <option value="night">Night (Deep Midnight)</option>
+            </select>
+          </div>
+          <div class="row">
+            <span>Season Mode</span>
+            <select id="seasonMode">
+              <option value="auto">Auto (by month)</option>
+              <option value="winter">Winter (Pre-Dhuhr Gym)</option>
+              <option value="summer">Summer (Post-Fajr Gym)</option>
+            </select>
+          </div>
+          <div class="row">
+            <span>Fasting Mode</span>
+            <select id="fastMode">
+              <option value="monday">Auto Monday Fast (Non-Negotiable)</option>
+              <option value="ramadan">Ramadan / Daily Fast</option>
+              <option value="off">Off (Override)</option>
+            </select>
+          </div>
+          <div class="row">
+            <span>Meal Style</span>
+            <select id="mealMode">
+              <option value="3touch">3-Touch Protein (Anti-Snack)</option>
+              <option value="omad">OMAD (Asr → Maghrib Only)</option>
+            </select>
+          </div>
+          <div class="row">
+            <span>Prayer Source</span>
+            <select id="prayerSource">
+              <option value="astro">Astronomical (Offline Solar Engine)</option>
+              <option value="aladhan">Aladhan Umm al-Qura (Online)</option>
+            </select>
+          </div>
+          <div class="actions">
+            <button id="gpsBtn">Use My GPS</button>
+            <button id="bishaBtn">Reset Bisha</button>
+            <button id="refreshBtn">Refresh Week</button>
+          </div>
+          <div class="status" id="locStatus">Location: Bisha, SA (19.98° N, 42.60° E)</div>
+          <div class="status" id="apiStatus">Ready.</div>
+        </div>
+
+        <div class="card">
+          <h2>Active Modules</h2>
+          <div class="pills">
+            <label class="pill"><input type="checkbox" id="tPrayers" checked /> Prayers (15m)</label>
+            <label class="pill"><input type="checkbox" id="tMosqueStay" checked /> Maghrib–Isha Quran</label>
+            <label class="pill"><input type="checkbox" id="tGym" checked /> Gym / Walk</label>
+            <label class="pill"><input type="checkbox" id="tBusiness" checked /> Business Block</label>
+            <label class="pill"><input type="checkbox" id="tMeals" checked /> Meals / Fasting</label>
+            <label class="pill"><input type="checkbox" id="tMeTime" checked /> Me Time (Xbox/PC/Nuvio)</label>
+            <label class="pill"><input type="checkbox" id="tFamily" checked /> Family Time</label>
+            <label class="pill"><input type="checkbox" id="tSleep" checked /> 22:00 Sleep Guard</label>
+            <label class="pill locked"><input type="checkbox" id="tMondayLock" checked /> Monday Fast Lock</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EXPORT -->
+    <section class="view" id="view-export">
+      <div class="card">
+        <h2>Physique Calendar (.ICS)</h2>
+        <div class="desc">Exports all 7 days with your active toggles, 15-minute mosque buffers, Monday fasting blocks, and 15m/0m alarms.</div>
+        <div class="actions">
+          <button class="primary" id="exportIcsBtn">Download 7-Day .ICS</button>
+          <button id="copyJsonBtn">Copy Today JSON (Scriptable)</button>
+        </div>
+        <div class="status" id="exportStatus">Tip: Import into your Physique Google Calendar on desktop or iOS.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ltm_sky_v7";
+    const DEG = Math.PI / 180, RAD = 180 / Math.PI;
+    const CAT_COLORS = {
+      prayer: "#10b981", gym: "#f59e0b", business: "#3b82f6", meal: "#f97316",
+      fast: "#a855f7", metime: "#8b5cf6", family: "#ec4899", sleep: "#64748b"
+    };
+
+    const state = {
+      tab: "dashboard",
+      lat: 19.98, lng: 42.60, city: "Bisha, SA", tzOffsetHours: 3,
+      selectedDayIndex: 0,
+      selectedSliceIdx: null,
+      days: [],
+      requestSeq: 0
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const pad = (n) => String(Math.floor(Math.abs(n))).padStart(2, "0");
+    const fmtMin = (m) => { const w = ((Math.round(m) % 1440) + 1440) % 1440; return `${pad(Math.floor(w / 60))}:${pad(w % 60)}`; };
+    const fmtHMS = (secTotal) => {
+      const s = Math.max(0, Math.floor(secTotal));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+      return `${pad(h)}:${pad(m)}:${pad(sec)}`;
+    };
+    const toMin = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+    const getTodayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+
+    function switchTab(tabName) {
+      state.tab = tabName;
+      document.querySelectorAll(".top-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${tabName}`));
+      saveSettings();
+    }
+
+    /* ---------- Dynamic Sky Theme ---------- */
+    function resolveSky(nowMin, t) {
+      const pref = $("skyThemeMode").value;
+      if (pref !== "auto") return pref;
+      const fajr = toMin(t.Fajr), sunrise = toMin(t.Sunrise), asr = toMin(t.Asr), maghrib = toMin(t.Maghrib), isha = toMin(t.Isha);
+      if (nowMin >= fajr && nowMin < sunrise + 35) return "dawn";
+      if (nowMin >= sunrise + 35 && nowMin < toMin(t.Dhuhr) - 30) return "morning";
+      if (nowMin >= toMin(t.Dhuhr) - 30 && nowMin < asr + 15) return "midday";
+      if (nowMin >= asr + 15 && nowMin < maghrib + 30) return "golden";
+      if (nowMin >= maghrib + 30 || nowMin < fajr) return "night";
+      return "night";
+    }
+    function applySkyTheme(nowMin, t) {
+      const sky = resolveSky(nowMin, t);
+      if (document.body.dataset.sky !== sky) document.body.dataset.sky = sky;
+    }
+
+    /* ---------- Astronomical Solar Engine ---------- */
+    function dayOfYear(d) { return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000); }
+    function solarDeclinationAndEqTime(d) {
+      const n = dayOfYear(d), g = (2 * Math.PI / 365) * (n - 1);
+      const eqTime = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+      const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+      return { decl, eqTime };
+    }
+    function hourAngleForAltitude(latDeg, declRad, altDeg) {
+      const cosH = (Math.sin(altDeg * DEG) - Math.sin(latDeg * DEG) * Math.sin(declRad)) / (Math.cos(latDeg * DEG) * Math.cos(declRad));
+      return (cosH > 1 || cosH < -1) ? null : Math.acos(cosH) * RAD;
+    }
+    function formatHijri(d) {
+      try { return new Intl.DateTimeFormat("en-TN-u-ca-islamic-umalqura", { day: "numeric", month: "short" }).format(d); } catch (_) { return ""; }
+    }
+    function computeAstronomicalTimes(d, lat, lng, tzHours) {
+      const { decl, eqTime } = solarDeclinationAndEqTime(d);
+      const noon = 720 - 4 * lng - eqTime + tzHours * 60;
+      const haFajr = hourAngleForAltitude(lat, decl, -18.0);
+      const haSun = hourAngleForAltitude(lat, decl, -0.833);
+      const asrAlt = Math.atan(1 / (1 + Math.tan(Math.abs(lat - decl * RAD) * DEG))) * RAD;
+      const haAsr = hourAngleForAltitude(lat, decl, asrAlt);
+      const haYellow = hourAngleForAltitude(lat, decl, 10.0);
+      const haIsha = hourAngleForAltitude(lat, decl, -18.0);
+
+      const fajrStart = noon - haFajr * 4, sunrise = noon - haSun * 4, dhuhrStart = noon;
+      const asrStart = noon + haAsr * 4, maghribStart = noon + haSun * 4;
+      const yellowing = haYellow ? (noon + haYellow * 4) : (maghribStart - 40);
+      const ishaStart = noon + haIsha * 4;
+      const nightDur = (fajrStart + 1440) - maghribStart;
+      const firstThirdEnd = maghribStart + nightDur / 3;
+      const midnight = maghribStart + nightDur / 2;
+      const lastThirdStart = (fajrStart + 1440) - nightDur / 3;
+
+      return {
+        Fajr: fmtMin(fajrStart), Sunrise: fmtMin(sunrise), Dhuhr: fmtMin(dhuhrStart),
+        Asr: fmtMin(asrStart), Yellowing: fmtMin(yellowing), Maghrib: fmtMin(maghribStart),
+        Isha: fmtMin(ishaStart),
+        FirstThird: fmtMin(firstThirdEnd),
+        Midnight: fmtMin(midnight),
+        LastThird: fmtMin(lastThirdStart),
+        hijri: formatHijri(d)
+      };
+    }
+
+    async function fetchAladhanTimes(d) {
+      const url = `https://api.aladhan.com/v1/timings/${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()}?latitude=${state.lat}&longitude=${state.lng}&method=4`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("API");
+      const json = await res.json();
+      const t = json.data.timings, clean = (s) => s.split(" ")[0];
+      const astro = computeAstronomicalTimes(d, state.lat, state.lng, state.tzOffsetHours);
+      return { ...astro, Fajr: clean(t.Fajr), Sunrise: clean(t.Sunrise), Dhuhr: clean(t.Dhuhr), Asr: clean(t.Asr), Maghrib: clean(t.Maghrib), Isha: clean(t.Isha), hijri: `${json.data.date.hijri.day} ${json.data.date.hijri.month.en}` };
+    }
+
+    /* ---------- SVG Geometry ---------- */
+    function polar(cx, cy, r, angDeg) {
+      const rad = (angDeg - 90) * DEG;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+    function arcPath(cx, cy, r, sDeg, eDeg) {
+      const s = polar(cx, cy, r, eDeg), e = polar(cx, cy, r, sDeg);
+      const large = (eDeg - sDeg) <= 180 ? "0" : "1";
+      return `M ${s.x.toFixed(2)} ${s.y.toFixed(2)} A ${r} ${r} 0 ${large} 0 ${e.x.toFixed(2)} ${e.y.toFixed(2)}`;
+    }
+
+    /* ---------- 1. Rotating Horizon with FIXED Sun & 3 Fixed Moon Phases ---------- */
+    function renderRotatingHorizon(nowMin, t, events) {
+      const cx = 200, cy = 196, r = 132;
+      const rotation = -((nowMin / 1440) * 360);
+      const sunriseMin = toMin(t.Sunrise), dhuhrMin = toMin(t.Dhuhr), maghribMin = toMin(t.Maghrib);
+      const firstThird = toMin(t.FirstThird), midnight = toMin(t.Midnight), lastThird = toMin(t.LastThird);
+
+      // Schedule arcs pinned to the wheel
+      const slotArcs = events.map(ev => {
+        const sDeg = (((ev.start % 1440) + 1440) % 1440) / 1440 * 360;
+        let eDeg = (((ev.end % 1440) + 1440) % 1440) / 1440 * 360;
+        if (eDeg <= sDeg) eDeg += 360;
+        const span = Math.min(359, Math.max(2, eDeg - sDeg));
+        return `<path d="${arcPath(cx, cy, r + 9, sDeg, sDeg + span)}" fill="none" stroke="${CAT_COLORS[ev.cat] || "#64748b"}" stroke-width="5" opacity="0.92"/>`;
+      }).join("");
+
+      const fixedIcons = [
+        { name: "Rise", min: sunriseMin, type: "half-sun", col: "#fbbf24" },
+        { name: "Noon", min: dhuhrMin, type: "full-sun", col: "#fde047" },
+        { name: "Set", min: maghribMin, type: "half-sun", col: "#fb923c" },
+        { name: "1st ⅓", min: firstThird, type: "moon-1", col: "#c4b5fd" },
+        { name: "Mid Night", min: midnight, type: "moon-2", col: "#e9d5ff" },
+        { name: "Last ⅓", min: lastThird, type: "moon-3", col: "#f0abfc" }
+      ];
+
+      const iconSVG = (m) => {
+        const ang = (m.min / 1440) * 360;
+        const p = polar(cx, cy, r, ang);
+        const pLbl = polar(cx, cy, r - 28, ang);
+        let glyph = "";
+        if (m.type === "half-sun") {
+          glyph = `<circle r="8" fill="${m.col}"/><rect x="-10" y="0" width="20" height="10" fill="none"/><line x1="-10" y1="0" x2="10" y2="0" stroke="${m.col}" stroke-width="2"/>`;
+        } else if (m.type === "full-sun") {
+          glyph = `<circle r="11" fill="rgba(253,224,71,0.28)"/><circle r="7" fill="#fde047"/>`;
+        } else if (m.type === "moon-1") {
+          glyph = `<circle r="7" fill="#1e1b4b"/><path d="M 2 -6 A 6 6 0 1 0 6 3 A 4.8 4.8 0 1 1 2 -6 Z" fill="${m.col}"/>`;
+        } else if (m.type === "moon-2") {
+          glyph = `<circle r="9" fill="rgba(233,213,255,0.22)"/><circle r="6.5" fill="${m.col}"/>`;
+        } else {
+          glyph = `<circle r="7" fill="#1e1b4b"/><path d="M -2 -6 A 6 6 0 1 1 -6 3 A 4.8 4.8 0 1 0 -2 -6 Z" fill="${m.col}"/>`;
+        }
+        return `
+          <g transform="translate(${p.x.toFixed(1)}, ${p.y.toFixed(1)}) rotate(${(-rotation).toFixed(2)})">${glyph}</g>
+          <g transform="translate(${pLbl.x.toFixed(1)}, ${pLbl.y.toFixed(1)}) rotate(${(-rotation).toFixed(2)})">
+            <text text-anchor="middle" dominant-baseline="middle" fill="${m.col}" font-size="9" font-weight="700">${m.name}</text>
+            <text y="10" text-anchor="middle" dominant-baseline="middle" fill="currentColor" opacity="0.7" font-size="8">${fmtMin(m.min)}</text>
+          </g>
+        `;
+      };
+
+      const dayArc = arcPath(cx, cy, r - 4, (sunriseMin / 1440) * 360, (maghribMin / 1440) * 360);
+
+      $("horizonWrap").innerHTML = `
+        <svg viewBox="0 0 400 206" aria-label="Fixed Celestial Rotating Horizon">
+          <defs>
+            <linearGradient id="dayGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f59e0b"/><stop offset="50%" stop-color="#fde047"/><stop offset="100%" stop-color="#fb923c"/>
+            </linearGradient>
+            <clipPath id="upperHalf"><rect x="0" y="0" width="400" height="196"/></clipPath>
+          </defs>
+          <line x1="16" y1="${cy}" x2="384" y2="${cy}" stroke="currentColor" opacity="0.2" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <g clip-path="url(#upperHalf)">
+            <g transform="rotate(${rotation.toFixed(3)} ${cx} ${cy})">
+              <circle cx="${cx}" cy="${cy}" r="${r - 4}" fill="none" stroke="currentColor" opacity="0.12" stroke-width="7"/>
+              <path d="${dayArc}" fill="none" stroke="url(#dayGrad)" stroke-width="7" stroke-linecap="round"/>
+              ${slotArcs}
+              ${fixedIcons.map(iconSVG).join("")}
+            </g>
+          </g>
+          <!-- Static NOW Pointer -->
+          <polygon points="${cx},${cy-r+17} ${cx-6},${cy-r+28} ${cx+6},${cy-r+28}" fill="var(--accent)"/>
+          <line x1="${cx}" y1="${cy-r+28}" x2="${cx}" y2="${cy-14}" stroke="var(--accent)" opacity="0.35" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <text x="${cx}" y="${cy - 18}" text-anchor="middle" fill="var(--accent)" font-size="10" font-weight="800">${fmtMin(nowMin)} NOW</text>
+        </svg>
+      `;
+    }
+
+    /* ---------- 2. Interactive 24h Sectograph (Bob-up + Smart Wedge Labels + Inspector) ---------- */
+    function shortName(title) {
+      return title.replace(" (Wudu + Mosque)", "").replace(" (Mosque)", "").replace(" — Low-Back-Safe", "").replace("Wind-Down → Lights Out", "Sleep").replace("Night Rest / Fajr Prep", "Rest").replace("Sleep / Night Guard", "Sleep").replace("Buffer / Transition Slot", "Buffer").replace("Evening Family Time", "Family").replace("Anchor 1: Protein Fuel", "Meal 1").replace("Anchor 2: Solo Meal", "Solo Meal").replace("Maghrib → Quran → Isha", "Maghrib→Isha").replace("Business Block", "Business");
+    }
+
+    function updateInspector(ev) {
+      if (!ev) return;
+      $("inspectorCard").style.borderLeftColor = CAT_COLORS[ev.cat] || "var(--accent)";
+      $("inspTitle").textContent = ev.title;
+      $("inspTime").textContent = `${fmtMin(ev.start)} – ${fmtMin(ev.end)}`;
+      $("inspNotes").textContent = ev.desc;
+    }
+
+    function renderSectograph(nowMin, events, dateObj) {
+      const cx = 200, cy = 200, rOuter = 140, rInner = 86, strokeW = rOuter - rInner, rMid = (rOuter + rInner) / 2;
+      const activeIdx = events.findIndex(e => nowMin >= e.start && nowMin < e.end);
+      const selectedIdx = (state.selectedSliceIdx !== null && events[state.selectedSliceIdx]) ? state.selectedSliceIdx : Math.max(0, activeIdx);
+
+      const slices = events.map((ev, idx) => {
+        const sDeg = (((ev.start % 1440) + 1440) % 1440) / 1440 * 360;
+        let eDeg = (((ev.end % 1440) + 1440) % 1440) / 1440 * 360;
+        if (eDeg <= sDeg) eDeg += 360;
+        const span = Math.min(359, Math.max(1.5, eDeg - sDeg));
+        const midDeg = sDeg + span / 2;
+        const isSel = idx === selectedIdx;
+        const col = CAT_COLORS[ev.cat] || "#64748b";
+
+        // Bob outward slightly when selected
+        const offsetDist = isSel ? 9 : 0;
+        const shiftRad = (midDeg - 90) * DEG;
+        const tx = Math.cos(shiftRad) * offsetDist;
+        const ty = Math.sin(shiftRad) * offsetDist;
+
+        // Smart label on wedges >= 22° (~88 min) so text never collides
+        let labelSVG = "";
+        if (span >= 22) {
+          const lp = polar(cx, cy, rMid, midDeg);
+          labelSVG = `
+            <g class="secto-slice-label" transform="translate(${lp.x.toFixed(1)}, ${lp.y.toFixed(1)})">
+              <text text-anchor="middle" dominant-baseline="middle" fill="#ffffff" font-size="9.2">${shortName(ev.title)}</text>
+              <text y="10" text-anchor="middle" dominant-baseline="middle" fill="rgba(255,255,255,0.85)" font-size="7.5">${fmtMin(ev.start)}–${fmtMin(ev.end)}</text>
+            </g>
+          `;
+        }
+
+        return `
+          <g class="secto-slice" data-idx="${idx}" transform="translate(${tx.toFixed(1)}, ${ty.toFixed(1)})" opacity="${isSel ? 1 : 0.84}">
+            <path d="${arcPath(cx, cy, rMid, sDeg, sDeg + span)}" fill="none" stroke="${col}" stroke-width="${isSel ? strokeW + 6 : strokeW}" />
+            ${labelSVG}
+          </g>
+        `;
+      }).join("");
+
+      let ticks = "";
+      for (let h = 0; h < 24; h++) {
+        const ang = (h / 24) * 360, maj = h % 3 === 0;
+        const p1 = polar(cx, cy, rOuter + 6, ang), p2 = polar(cx, cy, rOuter + (maj ? 14 : 9), ang);
+        ticks += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="currentColor" opacity="${maj ? 0.9 : 0.35}" stroke-width="${maj ? 2 : 1}"/>`;
+        if (maj) {
+          const pl = polar(cx, cy, rOuter + 27, ang);
+          ticks += `<text x="${pl.x.toFixed(1)}" y="${pl.y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="currentColor" opacity="0.85" font-size="11" font-weight="700">${pad(h)}</text>`;
+        }
+      }
+
+      const pHand = polar(cx, cy, rOuter + 14, (nowMin / 1440) * 360);
+      const dayLbl = dateObj.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" });
+
+      $("sectoWrap").innerHTML = `
+        <svg viewBox="0 0 400 400" aria-label="Interactive 24-Hour Circadian Clock">
+          <circle cx="${cx}" cy="${cy}" r="${rMid}" fill="none" stroke="currentColor" opacity="0.08" stroke-width="${strokeW}"/>
+          ${slices}${ticks}
+          <circle cx="${cx}" cy="${cy}" r="58" fill="var(--surface-2)" stroke="var(--border)" stroke-width="2"/>
+          <text x="${cx}" y="${cy - 8}" text-anchor="middle" fill="var(--text)" font-size="24" font-weight="800" style="font-variant-numeric:tabular-nums">${fmtMin(nowMin)}</text>
+          <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="600">${dayLbl}</text>
+          <line x1="${cx}" y1="${cy}" x2="${pHand.x.toFixed(1)}" y2="${pHand.y.toFixed(1)}" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="${pHand.x.toFixed(1)}" cy="${pHand.y.toFixed(1)}" r="4.5" fill="#ef4444"/><circle cx="${cx}" cy="${cy}" r="4.5" fill="#ef4444"/>
+        </svg>
+      `;
+
+      $("sectoWrap").querySelectorAll(".secto-slice").forEach(el => {
+        el.addEventListener("click", () => {
+          state.selectedSliceIdx = +el.dataset.idx;
+          renderSectograph(nowMin, events, dateObj);
+        });
+      });
+
+      updateInspector(events[selectedIdx]);
+    }
+
+    /* ---------- Settings & Gap-Free Schedule ---------- */
+    function saveSettings() {
+      const data = {
+        tab: state.tab, lat: state.lat, lng: state.lng, city: state.city,
+        skyThemeMode: $("skyThemeMode").value, seasonMode: $("seasonMode").value,
+        fastMode: $("fastMode").value, mealMode: $("mealMode").value, prayerSource: $("prayerSource").value,
+        checks: Object.fromEntries(["tPrayers","tMosqueStay","tGym","tBusiness","tMeals","tMeTime","tFamily","tSleep","tMondayLock"].map(id => [id, $(id).checked]))
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+    function loadSettings() {
+      try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (!d) return;
+        if (d.tab) state.tab = d.tab;
+        if (d.lat && d.lng) { state.lat = d.lat; state.lng = d.lng; state.city = d.city || "GPS"; }
+        if (d.skyThemeMode) $("skyThemeMode").value = d.skyThemeMode;
+        if (d.seasonMode) $("seasonMode").value = d.seasonMode;
+        if (d.fastMode) $("fastMode").value = d.fastMode;
+        if (d.mealMode) $("mealMode").value = d.mealMode;
+        if (d.prayerSource) $("prayerSource").value = d.prayerSource;
+        if (d.checks) Object.entries(d.checks).forEach(([id, v]) => { if ($(id)) $(id).checked = Boolean(v); });
+        $("locStatus").textContent = `Location: ${state.city} (${state.lat}° N, ${state.lng}° E)`;
+      } catch (_) {}
+    }
+
+    function resolveSeason(d) {
+      const m = $("seasonMode").value;
+      if (m !== "auto") return m;
+      const mo = d.getMonth() + 1;
+      return (mo >= 4 && mo <= 10) ? "summer" : "winter";
+    }
+    const isMonday = (d) => d.getDay() === 1;
+    const isFriday = (d) => d.getDay() === 5;
+    const isWeekend = (d) => d.getDay() === 5 || d.getDay() === 6;
+    const isFastingDay = (d) => {
+      const m = $("fastMode").value;
+      return m === "ramadan" ? true : (m === "off" ? false : (isMonday(d) && $("tMondayLock").checked));
+    };
+
+    function buildDaySchedule(d, t) {
+      const ev = [], season = resolveSeason(d), weekend = isWeekend(d), fri = isFriday(d), fasting = isFastingDay(d);
+      const mealMode = $("mealMode").value, show = (id) => $(id).checked;
+      const fajr = toMin(t.Fajr), dhuhr = toMin(t.Dhuhr), asr = toMin(t.Asr), maghrib = toMin(t.Maghrib), isha = toMin(t.Isha), buf = 15;
+      const sleepEnd = show("tPrayers") ? (fajr - buf) : 300;
+      const sleepStart = show("tSleep") ? 1320 : 1440;
+
+      if (show("tPrayers")) {
+        ev.push({ start: fajr - buf, end: fajr + 15, cat: "prayer", title: "Fajr (Wudu + Mosque)", desc: `15m buffer before ${t.Fajr}. Window ends at Sunrise (${t.Sunrise}).` });
+        ev.push({ start: dhuhr - buf, end: dhuhr + 15, cat: "prayer", title: fri ? "Jumu'ah (Mosque)" : "Dhuhr (Mosque)", desc: `15m buffer before ${t.Dhuhr}. Window ends at Asr (${t.Asr}).` });
+        ev.push({ start: asr - buf, end: asr + 15, cat: "prayer", title: "Asr (Wudu + Mosque)", desc: `15m buffer before ${t.Asr}. Yellowing (Karahah) starts ${t.Yellowing}.` });
+        if (show("tMosqueStay")) ev.push({ start: maghrib - buf, end: isha + 15, cat: "prayer", title: "Maghrib → Quran → Isha", desc: `Stay in mosque from ${t.Maghrib} reading Quran until Isha (${t.Isha}).` });
+        else {
+          ev.push({ start: maghrib - buf, end: maghrib + 15, cat: "prayer", title: "Maghrib (Mosque)", desc: `15m buffer before Sunset (${t.Maghrib}).` });
+          ev.push({ start: isha - buf, end: isha + 15, cat: "prayer", title: "Isha (Mosque)", desc: `15m buffer before ${t.Isha}. Islamic Midnight: ${t.Midnight}.` });
+        }
+      }
+      if (fasting && show("tMeals")) {
+        ev.push({ start: fajr - 55, end: fajr - buf, cat: "fast", title: "Suhoor", desc: "Hydrate + protein before Fajr fasting begins." });
+        ev.push({ start: maghrib, end: maghrib + 45, cat: "fast", title: "Iftar", desc: "Break fast with dates & water, then protein-first meal." });
+      }
+      if (show("tGym")) {
+        const gymDay = [0, 2, 4].includes(d.getDay());
+        let gStart = season === "summer" ? fajr + 35 : 630;
+        if (season === "winter" && gStart + 60 > dhuhr - buf) gStart = Math.max(fajr + 35, dhuhr - buf - 60);
+        if (!weekend && gymDay) ev.push({ start: gStart, end: gStart + 60, cat: "gym", title: "Gym — Low-Back-Safe", desc: "Controlled machines, cables, rows, and core stability." });
+        else ev.push({ start: fajr + 35, end: fajr + 55, cat: "gym", title: weekend ? "Light Walk" : "25m Garden Walk", desc: "20–40 passes, alternating turn direction each pass." });
+      }
+      if (!fasting && show("tMeals") && mealMode === "3touch") {
+        const m1 = season === "summer" ? fajr + 100 : fajr + 45;
+        ev.push({ start: m1, end: m1 + 30, cat: "meal", title: "Anchor 1: Protein Fuel", desc: "Eggs, nuts, oats, or non-dairy protein shake." });
+      }
+      if (show("tBusiness") && !weekend) {
+        const bStart = 450, bEnd = season === "summer" ? dhuhr - buf : Math.min(620, dhuhr - 70);
+        ev.push({ start: bStart, end: Math.max(bStart + 60, bEnd), cat: "business", title: "Business Block", desc: "Mada Optics, Inbar, or new ventures. Pick 1–2 concrete tasks." });
+      }
+      if (fri && show("tFamily")) ev.push({ start: dhuhr + 15, end: asr - buf, cat: "family", title: "Friday Family Lunch", desc: "Lunch with father and family." });
+      else if (show("tMeTime")) ev.push({ start: dhuhr + 15, end: asr - buf, cat: "metime", title: "Me Time", desc: "Xbox, PC, or Nuvio recharge." });
+      if (!fasting && show("tMeals")) ev.push({ start: asr + 15, end: maghrib - buf, cat: "meal", title: "Anchor 2: Solo Meal", desc: "Protein-first plate while watching on Nuvio." });
+      if (show("tFamily")) ev.push({ start: isha + 15, end: sleepStart, cat: "family", title: "Evening Family Time", desc: "High-energy family presence. Zero vape, zero late junk food." });
+      if (show("tSleep")) {
+        ev.push({ start: sleepStart, end: 1440, cat: "sleep", title: "Sleep / Night Guard", desc: `Lights out 22:00. Last third of night starts ${t.LastThird}.` });
+        ev.push({ start: 0, end: sleepEnd, cat: "sleep", title: "Night Rest / Fajr Prep", desc: `Recovery sleep until Fajr prep (${fmtMin(sleepEnd)}).` });
+      }
+
+      ev.sort((a, b) => a.start - b.start);
+      const filled = []; let cursor = 0;
+      for (const item of ev) {
+        const s = Math.max(0, Math.min(1440, item.start)), e = Math.max(s + 1, Math.min(1440, item.end));
+        if (s > cursor) filled.push({ start: cursor, end: s, cat: "metime", title: "Buffer / Transition Slot", desc: "Hydrate, reset, or quick prep before next block." });
+        filled.push({ ...item, start: s, end: e });
+        cursor = Math.max(cursor, e);
+      }
+      if (cursor < 1440) filled.push({ start: cursor, end: 1440, cat: "sleep", title: "Night Rest", desc: "Recovery window." });
+      return filled;
+    }
+
+    async function loadWeek() {
+      const seq = ++state.requestSeq, src = $("prayerSource").value;
+      $("apiStatus").textContent = src === "astro" ? "Offline astronomical engine active." : "Fetching Umm al-Qura…";
+      const base = new Date($("startDate").value + "T12:00:00"), fetched = [];
+      try {
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(base); d.setDate(base.getDate() + i);
+          const t = src === "astro" ? computeAstronomicalTimes(d, state.lat, state.lng, state.tzOffsetHours) : await fetchAladhanTimes(d);
+          if (seq !== state.requestSeq) return;
+          fetched.push({ date: d, timings: t });
+        }
+        state.days = fetched;
+        state.selectedDayIndex = Math.min(state.selectedDayIndex, 6);
+        $("apiStatus").textContent = `Loaded 7 days (${state.city} · ${src === "astro" ? "Offline Astro" : "Umm al-Qura"}).`;
+        renderAll();
+      } catch (_) {
+        if (seq === state.requestSeq) { $("prayerSource").value = "astro"; loadWeek(); }
+      }
+    }
+
+    function astroCardsHTML(t) {
+      return `
+        <div class="astro-card"><div class="label">Fajr Window</div><div class="val">${t.Fajr} → ${t.Sunrise}</div><div class="subval">Dawn to Sunrise</div></div>
+        <div class="astro-card"><div class="label">Dhuhr Window</div><div class="val">${t.Dhuhr} → ${t.Asr}</div><div class="subval">Noon to Asr</div></div>
+        <div class="astro-card"><div class="label">Asr + Yellowing</div><div class="val">${t.Asr} → ${t.Maghrib}</div><div class="subval">Karahah: ${t.Yellowing}</div></div>
+        <div class="astro-card"><div class="label">Night Thirds</div><div class="val">${t.FirstThird} · ${t.Midnight} · ${t.LastThird}</div><div class="subval">1st ⅓ · Mid · Last ⅓</div></div>
+      `;
+    }
+
+    function chunkHTML(ev) {
+      const dur = Math.max(1, ev.end - ev.start);
+      return `
+        <div class="chunk ${ev.cat}">
+          <div><span class="time">${fmtMin(ev.start)}–${fmtMin(ev.end)}</span><span class="dur">${dur}m</span></div>
+          <div><div class="title">${ev.title}</div><div class="desc">${ev.desc}</div></div>
+        </div>
+      `;
+    }
+
+    function updateTick() {
+      if (!state.days.length) return;
+      const today = state.days[0];
+      const now = new Date();
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const nowMin = nowSec / 60;
+      const events = buildDaySchedule(today.date, today.timings);
+      const current = events.find(e => nowMin >= e.start && nowMin < e.end) || events[0];
+      const nextEv = events.find(e => e.start > nowMin) || events[0];
+      const nextSec = ((nextEv.start * 60 - nowSec) + 86400) % 86400;
+      const leftSec = Math.max(0, current.end * 60 - nowSec);
+
+      $("nnNowTitle").textContent = current.title;
+      $("nnNowTimer").textContent = fmtHMS(leftSec);
+      $("nnNextTitle").textContent = nextEv.title;
+      $("nnNextTimer").textContent = fmtHMS(nextSec);
+
+      applySkyTheme(nowMin, today.timings);
+      renderRotatingHorizon(nowMin, today.timings, events);
+    }
+
+    function renderDashboard() {
+      if (!state.days.length) return;
+      const today = state.days[0];
+      const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+      const events = buildDaySchedule(today.date, today.timings);
+      $("headerMeta").textContent = `${state.city} · ${today.timings.hijri}`;
+      $("sectoSubtitle").textContent = `${today.timings.hijri} · ${today.date.toLocaleDateString("en-US", { weekday: "short" })}`;
+      $("astroGridDash").innerHTML = astroCardsHTML(today.timings);
+      applySkyTheme(nowMin, today.timings);
+      renderRotatingHorizon(nowMin, today.timings, events);
+      renderSectograph(nowMin, events, today.date);
+      updateTick();
+    }
+
+    function renderScheduleTab() {
+      const wrap = $("dayTabs"); wrap.innerHTML = "";
+      state.days.forEach((d, i) => {
+        const b = document.createElement("button");
+        b.className = "day-tab" + (i === state.selectedDayIndex ? " active" : "");
+        b.textContent = `${d.date.toLocaleDateString("en-US", { weekday: "short" })} ${d.date.getDate()}/${d.date.getMonth() + 1} · ${d.timings.hijri}${isFastingDay(d.date) ? " 🌙" : ""}`;
+        b.onclick = () => { state.selectedDayIndex = i; renderScheduleTab(); };
+        wrap.appendChild(b);
+      });
+      const day = state.days[state.selectedDayIndex];
+      if (!day) return;
+      $("astroGridSched").innerHTML = astroCardsHTML(day.timings);
+      $("timeline").innerHTML = buildDaySchedule(day.date, day.timings).map(chunkHTML).join("");
+    }
+
+    function renderAll() { renderDashboard(); renderScheduleTab(); }
+
+    function exportICS() {
+      if (!state.days.length) return;
+      const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Lifestyle Time Machine//EN"];
+      const fmtICS = (d, m) => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setMinutes(m); return `${x.getFullYear()}${pad(x.getMonth() + 1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`; };
+      state.days.forEach((day, di) => buildDaySchedule(day.date, day.timings).forEach((ev, ei) => {
+        lines.push("BEGIN:VEVENT", `UID:ltm-${di}-${ei}-${Date.now()}`, `DTSTART:${fmtICS(day.date, ev.start)}`, `DTEND:${fmtICS(day.date, ev.end)}`, `SUMMARY:${ev.title}`, `DESCRIPTION:${ev.desc}`, "BEGIN:VALARM", "TRIGGER:-PT15M", "ACTION:DISPLAY", "DESCRIPTION:15m prep", "END:VALARM", "END:VEVENT");
+      }));
+      lines.push("END:VCALENDAR");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/calendar" }));
+      a.download = "lifestyle_time_machine_week.ics";
+      a.click();
+      $("exportStatus").textContent = "Downloaded lifestyle_time_machine_week.ics";
+    }
+
+    $("startDate").value = getTodayISO();
+    loadSettings();
+    switchTab(state.tab);
+
+    document.querySelectorAll(".top-tab").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    $("tMondayLock").addEventListener("change", (e) => {
+      if (!e.target.checked && !confirm("Monday Fasting is non-negotiable. Pause it?")) { e.target.checked = true; return; }
+      saveSettings(); renderAll();
+    });
+    ["skyThemeMode", "seasonMode", "fastMode", "mealMode", "prayerSource", "tPrayers", "tMosqueStay", "tGym", "tBusiness", "tMeals", "tMeTime", "tFamily", "tSleep"]
+      .forEach(id => $(id).addEventListener("change", () => { saveSettings(); id === "prayerSource" ? loadWeek() : renderAll(); }));
+    $("startDate").addEventListener("change", loadWeek);
+    $("refreshBtn").addEventListener("click", loadWeek);
+    $("exportIcsBtn").addEventListener("click", exportICS);
+    $("copyJsonBtn").addEventListener("click", () => {
+      if (!state.days.length) return;
+      navigator.clipboard?.writeText(JSON.stringify(state.days[0], null, 2));
+      $("exportStatus").textContent = "Copied today's prayer & schedule JSON.";
+    });
+    $("bishaBtn").addEventListener("click", () => { state.lat = 19.98; state.lng = 42.60; state.city = "Bisha, SA"; $("locStatus").textContent = "Location: Bisha, SA (19.98° N, 42.60° E)"; saveSettings(); loadWeek(); });
+    $("gpsBtn").addEventListener("click", () => {
+      navigator.geolocation?.getCurrentPosition(p => { state.lat = +p.coords.latitude.toFixed(4); state.lng = +p.coords.longitude.toFixed(4); state.city = `GPS (${state.lat}, ${state.lng})`; $("locStatus").textContent = `Location: ${state.city}`; saveSettings(); loadWeek(); });
+    });
+
+    loadWeek();
+    setInterval(updateTick, 1000);
+  </script>
+</body>
+</html>
